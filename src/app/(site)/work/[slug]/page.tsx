@@ -9,6 +9,8 @@ import { JsonLd } from '@/os/JsonLd'
 import { LoopVideo } from '@/os/LoopVideo'
 import { StartButton } from '@/os/StartButton'
 import { PageWindow } from '@/sections/PageWindow'
+import { LockedVideo } from '@/sections/LockedVideo'
+import { privateVideoFor } from '@/lib/private-videos'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -27,6 +29,7 @@ export default async function CaseStudyPage({ params }: Props) {
   if (!c) notFound()
   const all = await getCaseStudies()
   const next = all[(all.findIndex((x) => x.slug === c.slug) + 1) % all.length]
+  const privateVideo = privateVideoFor(c.slug)
 
   return (
     <PageWindow file={c.windowFileName} crumbs={[{ label: 'work', href: '/work' }]}>
@@ -53,6 +56,16 @@ export default async function CaseStudyPage({ params }: Props) {
           </ul>
         </header>
         <div className="aspect-[21/9] border-y border-hairline"><LoopVideo video={c.video ?? c.cover} label={`${c.client} cover`} /></div>
+
+        {privateVideo && (
+          <section aria-labelledby="project-video" className="grid gap-6 border-b border-hairline px-6 py-12 sm:px-10 lg:grid-cols-[1fr_2fr]">
+            <div>
+              <h2 id="project-video" className="display text-[36px] text-ink">Project video</h2>
+              <p className="mt-2 max-w-[32ch] text-[15px] text-graphite">A walkthrough of the finished work. Ask us for the password if you don&apos;t have it.</p>
+            </div>
+            <LockedVideo slug={c.slug} title={privateVideo.title} />
+          </section>
+        )}
 
         {c.metrics.length > 0 && (
           <dl className="grid grid-cols-2 gap-6 border-b border-hairline px-6 py-10 sm:px-10 md:grid-cols-4">

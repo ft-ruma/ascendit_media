@@ -2,9 +2,9 @@
 // projects always land in the same places and adding a project never moves the
 // existing ones: project i always takes slot i.
 //
-// Brain coordinates: centred on the origin, x runs front (-) to back (+), y runs
-// up (-) to down (+) like the screen, z is left (-) to right (+). Units are about
-// 1.35 long, 1.05 wide and 0.95 tall, the proportions of a real brain.
+// Globe coordinates: centred on the origin, y runs up (-) to down (+) like the screen,
+// so the poles sit on the y axis and the globe spins around it. Radius R.
+// (Exports keep their historical "brain" names so callers and the CMS stay unchanged.)
 
 export type P3 = { x: number; y: number; z: number }
 /** b: brightness 0..1 (crests of the folds are brighter); surface: on the cortex; n: outward normal. */
@@ -24,38 +24,43 @@ export function rng(seed: number) {
 }
 
 type Ell = { c: P3; r: P3 }
-const lobe = (x: number, y: number, z: number, rx: number, ry: number, rz: number): Ell[] =>
-  (z === 0 ? [0] : [-z, z]).map((cz) => ({ c: { x, y, z: cz }, r: { x: rx, y: ry, z: rz } }))
-
-/** Each lobe as an ellipsoid per hemisphere. */
-const LOBES: Ell[] = [
-  ...lobe(0, -0.1, 0.25, 0.6, 0.3, 0.27), // cerebrum
-  ...lobe(-0.4, -0.05, 0.21, 0.3, 0.26, 0.23), // frontal
-  ...lobe(0.4, -0.04, 0.18, 0.25, 0.25, 0.21), // occipital
-  ...lobe(-0.04, 0.14, 0.27, 0.36, 0.15, 0.17), // temporal
-  ...lobe(0.34, 0.24, 0.11, 0.2, 0.11, 0.15), // cerebellum
-  ...lobe(0.17, 0.36, 0, 0.055, 0.13, 0.06), // brainstem
-]
+export const R = 0.52
+/** One sphere: the planet. */
+const LOBES: Ell[] = [{ c: { x: 0, y: 0, z: 0 }, r: { x: R, y: R, z: R } }]
 
 const inEll = (p: P3, e: Ell) => ((p.x - e.c.x) / e.r.x) ** 2 + ((p.y - e.c.y) / e.r.y) ** 2 + ((p.z - e.c.z) / e.r.z) ** 2 <= 1
 const inLobes = (p: P3) => LOBES.some((e) => inEll(p, e))
-
-/** The lateral fissure's height along the side of each hemisphere. */
-const fissureY = (x: number) => 0.07 - 0.09 * Math.sin(((x + 0.35) / 0.6) * Math.PI * 0.5)
-/** Longitudinal fissure (between the hemispheres) and lateral fissure (above the temporal lobe). */
-const inFissure = (p: P3) =>
-  (Math.abs(p.z) < 0.022 && p.y < 0.16) || (p.x > -0.35 && p.x < 0.25 && Math.abs(p.y - fissureY(p.x)) < 0.02 && Math.abs(p.z) > 0.16)
+const inFissure = (_p: P3) => false
 
 export const inBrain = (p: P3) => inLobes(p) && !inFissure(p)
+export const inGlobe = inBrain
 
-/** Where growth starts (oldest project): the middle of the left hemisphere. */
-const CORE: P3 = { x: -0.05, y: -0.1, z: -0.22 }
+/** A point on the globe from latitude / longitude in degrees. */
+export const latLon = (lat: number, lon: number, r = R): P3 => {
+  const la = (lat * Math.PI) / 180
+  const lo = (lon * Math.PI) / 180
+  return { x: Math.cos(la) * Math.cos(lo) * r, y: -Math.sin(la) * r, z: Math.cos(la) * Math.sin(lo) * r }
+}
 
-/** Gyri: a smooth wavy pattern on the cortex; 1 on a fold's crest, 0 in a groove. */
+/** Where growth starts (oldest project): home, Sri Lanka, just under the surface. */
+export const CORE: P3 = latLon(7.9, 80.7, R * 0.92)
+
+/**
+ * Surface pattern: 1 on a latitude / longitude grid line (every 20 degrees), with soft
+ * continent-like patches between them; 0 in the empty ocean, which stays dark.
+ */
 function gyri(p: P3) {
-  const a = Math.sin(21 * p.x + 5 * Math.sin(9 * p.y + 3 * p.z) + 4 * Math.sin(12 * p.z))
-  const b = Math.cos(18 * p.y + 4 * Math.sin(11 * p.x) + 2 * Math.sin(8 * p.z))
-  return 0.5 + 0.5 * Math.sin(2.2 * (a + 0.7 * b))
+  const len = Math.hypot(p.x, p.y, p.z) || 1
+  const lat = Math.asin(-p.y / len)
+  const lon = Math.atan2(p.z, p.x)
+  const step = Math.PI / 9
+  const dLat = Math.abs(((lat + step / 2) % step + step) % step - step / 2)
+  const dLon = Math.abs(((lon + step / 2) % step + step) % step - step / 2) * Math.cos(lat)
+  const line = Math.max(Math.exp(-((dLat / 0.03) ** 2)), Math.exp(-((dLon / 0.03) ** 2)))
+  const equator = Math.exp(-((lat / 0.025) ** 2))
+  const n = Math.sin(3.1 * lon + 2 * Math.sin(2.3 * lat)) * Math.cos(2.4 * lat - 1.3 * Math.sin(1.7 * lon)) + 0.45 * Math.sin(6.3 * lon + 4.1 * lat)
+  const land = n > 0.42 ? 0.55 + 0.25 * Math.min(1, (n - 0.42) * 3) : 0
+  return Math.max(line, equator, land)
 }
 
 const ellArea = ({ r }: Ell) => {
@@ -80,7 +85,7 @@ function cortex(n: number, r: () => number): Neuron[] {
       if (inLobes(at(1.04))) continue // covered by another lobe: not on the outside
       const g = gyri(at(1))
       if (g < 0.16) continue // the deepest grooves stay dark, so the folds read as lines
-      const p = at(0.985 - 0.07 * (1 - g)) // grooves sit deeper than crests
+      const p = at(0.99 - 0.02 * (1 - g)) // lines sit on the surface, patches just under it
       if (inFissure(p)) continue
       const nx = d.x / e.r.x
       const ny = d.y / e.r.y
@@ -116,7 +121,7 @@ export function brainLayout(universeAt: number, nodes: number | number[], seed =
   let minD = 0.07
   let tries = 0
   while (points.length < count) {
-    const p = { x: -0.72 + r() * 1.4, y: -0.42 + r() * 0.92, z: -0.53 + r() * 1.06 }
+    const p = { x: (r() * 2 - 1) * R, y: (r() * 2 - 1) * R, z: (r() * 2 - 1) * R }
     if (++tries > 4000) {
       minD *= 0.92
       tries = 0

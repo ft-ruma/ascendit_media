@@ -1,5 +1,8 @@
+'use client'
+import { useRef } from 'react'
 import Link from 'next/link'
 import type { Product, Settings } from '@/lib/types'
+import { cue } from '@/lib/sound'
 import { whatsappLink } from '@/lib/whatsapp'
 import { AppIcon } from './AppIcon'
 import { StartButton } from './StartButton'
@@ -13,12 +16,20 @@ export function Dock({ products, settings }: { products: Product[]; settings: Se
     const s = settings.socials.find((x) => x.url.includes(`${kind}.com`))
     return s ? [{ ...s, kind }] : []
   })
+  // Cooldown so sweeping quickly across all icons doesn't stack sounds.
+  const lastCue = useRef(0)
+  const onHover = () => {
+    const now = Date.now()
+    if (now - lastCue.current < 120) return
+    lastCue.current = now
+    void cue('dockLift')
+  }
   return (
     <>
       <nav aria-label="Dock" className="dock pointer-events-none fixed inset-x-0 bottom-4 z-40 hidden justify-center lg:flex">
         <ul className="pointer-events-auto flex items-end gap-2 rounded-[22px] border border-white/60 bg-white/55 px-2.5 py-2 shadow-window backdrop-blur-2xl backdrop-saturate-150">
           {products.map((p) => (
-            <li key={p.slug} className="dock-item">
+            <li key={p.slug} className="dock-item" onMouseEnter={onHover}>
               <Link href={`/products/${p.slug}`} className="group relative block" aria-label={p.name}>
                 <AppIcon glyph={p.glyph} accent={p.accent} className="size-12 text-[15px]" />
                 <span className="dock-label">{p.name}</span>
@@ -26,7 +37,7 @@ export function Dock({ products, settings }: { products: Product[]; settings: Se
             </li>
           ))}
           <li aria-hidden className="mx-1 h-10 w-px self-center bg-ink/10" />
-          <li className="dock-item">
+          <li className="dock-item" onMouseEnter={onHover}>
             <Link href="/work" className="group relative block" aria-label="Work">
               <span className="grid size-12 place-items-center rounded-[28%] border border-ink/10 bg-gradient-to-b from-white to-plaster shadow-[inset_0_1px_0_white,0_6px_14px_-6px_rgb(14_14_18/.35)]">
                 <svg viewBox="0 0 24 24" className="size-6 text-ink" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden>
@@ -36,7 +47,7 @@ export function Dock({ products, settings }: { products: Product[]; settings: Se
               <span className="dock-label">Work</span>
             </Link>
           </li>
-          <li className="dock-item">
+          <li className="dock-item" onMouseEnter={onHover}>
             <WhatsAppLink href={wa} className="group relative block" label="WhatsApp us">
               <span className="grid size-12 place-items-center rounded-[28%] border border-ink/10 bg-gradient-to-b from-[#9BF0B6] to-[#25D366] shadow-[inset_0_1px_0_rgb(255_255_255/.7),0_6px_14px_-6px_rgb(14_14_18/.35)]">
                 <WaGlyph className="size-6 text-ink" />
@@ -45,7 +56,7 @@ export function Dock({ products, settings }: { products: Product[]; settings: Se
             </WhatsAppLink>
           </li>
           {socials.map((s) => (
-            <li key={s.url} className="dock-item">
+            <li key={s.url} className="dock-item" onMouseEnter={onHover}>
               <a href={s.url} target="_blank" rel="noopener" className="group relative block" aria-label={`Ascendit on ${s.label}`}>
                 <span className={`grid size-12 place-items-center rounded-[28%] border border-ink/10 shadow-[inset_0_1px_0_rgb(255_255_255/.6),0_6px_14px_-6px_rgb(14_14_18/.35)] ${SOCIAL[s.kind].tile}`}>
                   {SOCIAL[s.kind].glyph}
@@ -54,7 +65,7 @@ export function Dock({ products, settings }: { products: Product[]; settings: Se
               </a>
             </li>
           ))}
-          <li className="dock-item">
+          <li className="dock-item" onMouseEnter={onHover}>
             <StartButton source="dock" className="group relative block" >
               <span className="grid size-12 place-items-center rounded-[28%] border border-ink/10 bg-gradient-to-b from-[#8EC5FF] to-aqua shadow-[inset_0_1px_0_rgb(255_255_255/.7),0_6px_14px_-6px_rgb(14_14_18/.35)]">
                 <svg viewBox="0 0 24 24" className="size-6 text-white" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>

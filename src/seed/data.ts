@@ -169,6 +169,30 @@ export const testimonials: Testimonial[] = [
 
 export const caseStudies: CaseStudy[] = [
   {
+    slug: 'sri-lanka-athletics',
+    client: 'Sri Lankan Athletics',
+    industry: 'Sport',
+    location: 'LK',
+    pillars: ['software', 'web'],
+    result: 'One database and website for Sri Lankan athletics.',
+    brief:
+      'Sri Lankan athletics needed one place to keep athlete, event and results records, and a public website where fans, clubs and athletes can find them.',
+    approach: [
+      { pillar: 'software', body: 'A central athletics database for athletes, events and results, with an admin panel so the team can keep records up to date.' },
+      { pillar: 'web', body: 'A fast, mobile-friendly public website that reads from the same database, so results and profiles stay current.' },
+    ],
+    metrics: [],
+    gallery: [],
+    subProjects: [
+      { title: 'Athletics database', service: 'software', status: 'completed', summary: 'Athletes, events and results in one system.' },
+      { title: 'Public website', service: 'web', status: 'completed', summary: 'Results and profiles, live from the database.' },
+    ],
+    windowFileName: 'athletics-database.case',
+    featured: false,
+    status: 'completed',
+    publishedAt: '2026-11-23',
+  },
+  {
     slug: 'sample-grocer-flagship',
     client: 'Sample Grocer',
     industry: 'Grocery',
@@ -473,7 +497,7 @@ export const legalPages: LegalPage[] = [
 export const home: HomeContent = {
   hero: {
     eyebrow: 'Ascendit Media · Nittambuwa, Sri Lanka',
-    headline: 'We design the store,\nbuild the system,\nand launch the brand.',
+    headline: 'Design. Build.\nLaunch.',
     intro: 'Retail interiors, POS and custom software, websites and launch content. One studio, one team, from the floor plan to the first sale.',
     primaryCta: 'Start a project',
     secondaryCta: 'See the work',
@@ -487,11 +511,11 @@ export const home: HomeContent = {
     intro: 'Store design, POS and software, websites and launch content. One studio, one system.',
   },
   beats: {
-    services: { eyebrow: 'Services', title: 'Four pillars,\none studio.', intro: 'Most shops hire four companies to open one store. We are all four, so the render, the till, the website and the launch reel all agree.' },
+    services: { eyebrow: 'Services', title: 'Four crafts.\nOne crew.', intro: 'Most shops hire four companies to open one store. We do all four under one roof, so the render, the till, the website and the launch reel all tell the same story.' },
     storeToSystem: { eyebrow: 'Store to System', title: 'From floor plan\nto first sale.', intro: 'Pick two or more and the bundle saving applies automatically in the project builder.' },
-    products: { eyebrow: 'Products', title: 'Software we run\nour clients on.', intro: 'Three apps we built for Sri Lankan businesses, priced monthly, set up by the people who made them.' },
-    work: { eyebrow: 'Work', title: 'Stores open.\nTills ringing.', intro: null },
-    proof: { eyebrow: 'Proof', title: 'In their\nwords.', intro: null },
+    products: { eyebrow: 'Products', title: 'Apps that run\nthe business.', intro: 'Three ready-made apps built for Sri Lankan businesses. Pay monthly, and the people who built them set them up for you.' },
+    work: { eyebrow: 'Work', title: 'Built, launched\nand selling.', intro: null },
+    proof: { eyebrow: 'Proof', title: 'In their words.', intro: null },
     studio: { eyebrow: 'Studio', title: 'Small team.\nWhole system.', intro: null },
     start: { eyebrow: 'Start', title: 'Get a price\nin two minutes.', intro: 'Six short questions, a live estimate in LKR or USD, and a reply within a working day.' },
   },
@@ -505,7 +529,7 @@ export const home: HomeContent = {
   network: {
     eyebrow: 'Ongoing & completed projects',
     title: 'Every project,\na new connection.',
-    intro: 'Each glowing node is a store we designed, a system we built or a brand we launched. Ongoing projects pulse; completed ones shine steady. When we pass one hundred projects it becomes a universe, and every project becomes a star.',
+    intro: 'Our globe starts in Sri Lanka and grows with every store we design, system we build and brand we launch. Ongoing projects pulse; finished ones glow steady. At one hundred projects it turns into a universe, and every project becomes a star.',
     universeAt: 100,
   },
 }

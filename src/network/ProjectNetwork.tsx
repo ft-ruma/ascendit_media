@@ -44,7 +44,7 @@ function sprite(color: string, core = '#FFFFFF', size = 64) {
 /** Camera: yaw turns around the vertical axis, pitch tilts toward the viewer. */
 type Cam = { yaw: number; pitch: number }
 const VIEW = {
-  brain: { yaw: -0.38, pitch: 0.2, spin: 0.14, pitchMin: -0.5, pitchMax: 0.9, D: 3.2 },
+  brain: { yaw: 2.75, pitch: 0.28, spin: 0.12, pitchMin: -0.5, pitchMax: 0.9, D: 3.2 },
   universe: { yaw: 0.3, pitch: 0.78, spin: 0.035, pitchMin: 0.15, pitchMax: 1.45, D: 2.6 },
 }
 

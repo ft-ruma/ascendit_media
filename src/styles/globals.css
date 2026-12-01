@@ -57,16 +57,21 @@
   .prose-os a { color: var(--color-aqua-deep); text-decoration: underline; text-underline-offset: 3px; }
 }
 
-/* Dock magnify: desktop pointer only, no JS. */
-.dock-item { transition: scale .18s cubic-bezier(.3,.7,.4,1.4), translate .18s; transform-origin: bottom center; }
+/* Dock magnify: desktop pointer only, no JS.
+   scale() does not affect layout, so magnified icons bleed into neighbours.
+   margin-inline compensates: the hovered item pushes its neighbours apart
+   by the same amount it visually overflows. */
+.dock-item { transition: scale .18s cubic-bezier(.3,.7,.4,1.4), translate .18s, margin-inline .18s; transform-origin: bottom center; }
 .dock-label {
   position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 4px; opacity: 0; pointer-events: none;
   white-space: nowrap; border-radius: 8px; background: var(--color-ink); color: var(--color-window);
   font-size: 12px; padding: 3px 8px; transition: opacity .12s, translate .12s;
 }
 @media (hover: hover) and (min-width: 1024px) {
-  .dock-item:hover { scale: 1.4; translate: 0 -6px; }
-  .dock-item:hover + .dock-item, .dock-item:has(+ .dock-item:hover) { scale: 1.18; translate: 0 -3px; }
+  /* icon = 48px, scale 1.4 → 67px, overflow per side ≈ 10px; add 14px margin to keep neighbours clear */
+  .dock-item:hover { scale: 1.4; translate: 0 -6px; margin-inline: 14px; }
+  /* neighbours at scale 1.18 → 57px, overflow ≈ 4px; a small margin keeps them spaced too */
+  .dock-item:hover + .dock-item, .dock-item:has(+ .dock-item:hover) { scale: 1.18; translate: 0 -3px; margin-inline: 4px; }
   .dock-item:hover .dock-label, .dock-item:focus-within .dock-label { opacity: 1; translate: -50% 0; }
 }
 

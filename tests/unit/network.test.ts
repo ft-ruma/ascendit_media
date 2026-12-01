@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { brainLayout, brainPointsFor, galaxyStar, inBrain } from '@/network/geometry'
+import { CORE, R, brainLayout, brainPointsFor, galaxyStar, inBrain } from '@/network/geometry'
 import { toNet } from '@/network/toNet'
 import { countNodes } from '@/network/types'
 import { caseStudies } from '@/seed/data'
@@ -11,18 +11,19 @@ describe('project network geometry', () => {
     expect(brainLayout(100, 10)).toEqual(brainLayout(100, 10))
   })
 
-  it('builds a 3D brain: cortex on the outside, neurons inside', () => {
+  it('builds a 3D globe: a lit surface on the outside, neurons inside', () => {
     const { points } = brainLayout(100, 0)
     expect(points).toHaveLength(brainPointsFor(100))
     const surface = points.filter((p) => p.surface)
     expect(surface.length).toBeGreaterThan(points.length * 0.6)
-    // inner neurons are strictly inside; cortex points sit just under the outer surface
+    // inner neurons are strictly inside; surface points sit on the sphere
     for (const p of points.filter((q) => !q.surface)) expect(inBrain(p)).toBe(true)
-    // both hemispheres, with depth: real width, not a flat picture
-    expect(Math.min(...points.map((p) => p.z))).toBeLessThan(-0.4)
-    expect(Math.max(...points.map((p) => p.z))).toBeGreaterThan(0.4)
-    // nothing in the gap between the hemispheres (above the brainstem)
-    expect(points.some((p) => Math.abs(p.z) < 0.02 && p.y < 0.1)).toBe(false)
+    for (const p of surface) expect(Math.hypot(p.x, p.y, p.z)).toBeGreaterThan(R * 0.95)
+    // a real sphere with depth, not a flat picture
+    for (const k of ['x', 'y', 'z'] as const) {
+      expect(Math.min(...points.map((p) => p[k]))).toBeLessThan(-0.45)
+      expect(Math.max(...points.map((p) => p[k]))).toBeGreaterThan(0.45)
+    }
   })
 
   it('adding a project never moves existing ones', () => {
@@ -45,7 +46,7 @@ describe('project network geometry', () => {
 
   it('grows outward: older projects sit nearer the core', () => {
     const { points, projectSlots } = brainLayout(100, 100)
-    const core = { x: -0.05, y: -0.1, z: -0.22 }
+    const core = CORE
     const avg = (ks: number[]) => ks.reduce((s, i) => s + dist(points[i], core), 0) / ks.length
     expect(avg(projectSlots.slice(0, 10))).toBeLessThan(avg(projectSlots.slice(-10)))
   })
@@ -63,8 +64,8 @@ describe('project network geometry', () => {
 
   it('counts every sub-project as one project (a project without parts counts as one)', () => {
     const net = toNet(caseStudies)
-    expect(net.map((p) => p.parts.length)).toEqual([1, 3, 1, 3]) // oldest first: clinic, tea, pharmacy, grocer
-    expect(countNodes(net)).toBe(8)
+    expect(net.map((p) => p.parts.length)).toEqual([1, 3, 1, 3, 2]) // oldest first: clinic, tea, pharmacy, grocer, athletics
+    expect(countNodes(net)).toBe(10)
     expect(net[0].parts[0]).toMatchObject({ whole: true, title: 'Sample Clinic Group' })
     expect(net[1].parts[2]).toMatchObject({ title: 'Social media marketing', status: 'in-progress', date: '2026-09-01' })
   })
