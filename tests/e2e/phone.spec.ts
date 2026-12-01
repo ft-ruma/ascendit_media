@@ -71,8 +71,13 @@ for (const width of [375, 390, 430]) {
       await skipBoot(page)
       await page.goto('/')
       const dock = page.locator('nav.phone-dock')
-      await page.mouse.wheel(0, 900)
-      await expect.poll(async () => dock.evaluate((el) => el.style.transform)).toContain('translateY')
+      // The dock's scroll listener attaches on hydration; a scroll before that is never seen (flaky on slow CI).
+      // So retry: back to the top, scroll down, check, until the hydrated dock reacts.
+      await expect(async () => {
+        await page.evaluate(() => window.scrollTo(0, 0))
+        await page.mouse.wheel(0, 900)
+        expect(await dock.evaluate((el) => el.style.transform)).toContain('translateY')
+      }).toPass({ timeout: 20_000, intervals: [300, 500, 1000] })
       await page.mouse.wheel(0, -300)
       await expect.poll(async () => dock.evaluate((el) => el.style.transform)).toBe('')
     })

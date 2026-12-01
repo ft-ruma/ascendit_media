@@ -37,9 +37,9 @@ test('no video or media requests before scrolling', async ({ page }) => {
 test('window title opens its page and back returns home', async ({ page, isMobile }) => {
   test.skip(isMobile, 'phones open apps from the home screen (phone.spec.ts)')
   await page.goto('/')
-  await page.getByRole('link', { name: 'retail-design.app', exact: true }).click()
-  await expect(page).toHaveURL(/\/services\/retail-design$/)
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Retail store design')
+  await page.getByRole('link', { name: 'grocer-flagship.case', exact: true }).click()
+  await expect(page).toHaveURL(/\/work\/sample-grocer-flagship$/)
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Sample Grocer')
   await page.goBack()
   await expect(page).toHaveURL(/\/$/)
 })
@@ -71,12 +71,12 @@ test.describe('project network', () => {
   test('every project is a node; picking one opens its details', async ({ page }) => {
     await page.goto('/projects')
     await expect(page.locator('canvas')).toBeVisible()
-    // 4 main projects; two have 3 sub-projects each, and each sub-project counts as one
-    await expect(page.getByText(/8 projects connected/)).toBeVisible()
-    await expect(page.getByText(/from 4 main projects/)).toBeVisible()
-    await expect(page.getByText(/92 more projects until this becomes a universe/)).toBeVisible()
+    // 5 main projects; two have 3 sub-projects, one has 2, and each sub-project counts as one
+    await expect(page.getByText(/10 projects connected/)).toBeVisible()
+    await expect(page.getByText(/from 5 main projects/)).toBeVisible()
+    await expect(page.getByText(/90 more projects until this becomes a universe/)).toBeVisible()
     const list = page.getByRole('list', { name: 'Ongoing and completed projects' })
-    await expect(list.getByRole('button')).toHaveCount(8)
+    await expect(list.getByRole('button')).toHaveCount(10)
     await list.getByRole('button', { name: 'Sample Pharmacy Chain' }).click()
     const card = page.getByRole('dialog', { name: 'Sample Pharmacy Chain' })
     await expect(card).toContainText('One fixture system')
