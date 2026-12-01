@@ -135,14 +135,29 @@ export function brainLayout(universeAt: number, nodes: number | number[], seed =
   const d2 = (a: P3, b: P3) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2
   const seen = new Set<number>()
   const edges: [number, number][] = []
+  // k nearest by insertion into a tiny sorted buffer: no per-point array + full sort (that cost
+  // ~0.7s on a throttled phone). Strict < keeps the earlier index on ties, like the old stable sort,
+  // so the mesh is identical.
+  const nearJ = new Int32Array(4)
+  const nearD = new Float64Array(4)
   points.forEach((p, i) => {
-    const near: { j: number; d: number }[] = []
+    const k = p.surface ? 3 : 4
+    let found = 0
     for (let j = 0; j < points.length; j++) {
       if (j === i || (p.surface && !points[j].surface)) continue
-      near.push({ j, d: d2(p, points[j]) })
+      const d = d2(p, points[j])
+      if (found === k && d >= nearD[k - 1]) continue
+      let at = found < k ? found++ : k - 1
+      while (at > 0 && d < nearD[at - 1]) {
+        nearD[at] = nearD[at - 1]
+        nearJ[at] = nearJ[at - 1]
+        at--
+      }
+      nearD[at] = d
+      nearJ[at] = j
     }
-    near.sort((a, b) => a.d - b.d)
-    for (const { j } of near.slice(0, p.surface ? 3 : 4)) {
+    for (let m = 0; m < found; m++) {
+      const j = nearJ[m]
       const [a, b] = i < j ? [i, j] : [j, i]
       if (seen.has(a * 4096 + b)) continue
       seen.add(a * 4096 + b)

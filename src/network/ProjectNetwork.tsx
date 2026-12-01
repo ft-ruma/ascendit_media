@@ -252,6 +252,7 @@ export function ProjectNetwork({ projects: real, universeAt, mode: modeProp = 'a
     }
 
     const draw = (now: number) => {
+      if (!cv.width || !cv.height) return // hidden (display: none): nothing to draw, and drawImage would throw
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       const t = reduced ? 0 : (now - start) / 1000
